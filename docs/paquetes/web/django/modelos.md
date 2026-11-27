@@ -701,7 +701,7 @@ from django.db import migrations
 def fill_pid(apps, schema_editor):#(1)!
     Post = apps.get_model('posts', 'Post')#(2)!
     for post in Post.objects.all():#(3)!
-        post.pid = hashlib.md5(str(post.pk).encode()).hexdigest()#(4)!
+        post.pid = hashlib.md5(post.title.encode()).hexdigest()#(4)!
         post.save()#(5)!
 
 
@@ -728,14 +728,15 @@ class Migration(migrations.Migration):#(11)!
     - [`schema_editor`](https://docs.djangoproject.com/en/6.0/ref/schema-editor/) que permite hacer cambios manuales en la base de datos.
 2. Obtenemos el modelo `Post` de la aplicación `posts` (en el momento histórico actual).
 3. Recorremos todos los «posts» existentes actualmente.
-4. Aplicamos un [hash md5](https://es.wikipedia.org/wiki/MD5) sobre la clave primaria para obtener el nuevo _identificador de post_.
+4.  - Aplicamos un [hash md5](https://es.wikipedia.org/wiki/MD5) sobre el título del «post» para obtener el nuevo _identificador de post_.
+    - El hecho de no aplicarlo sobre `pk` es porque al guardar el objeto necesitaríamos tener la clave primaria para poder rellenar el `pid`.
 5. Guardamos los cambios en la base de datos.
 6. Cada función a aplicar en la migración manual recibe dos parámetros:
     - [`apps`](https://docs.djangoproject.com/en/6.0/ref/applications/) que contiene un registro de todas las versiones históricas de los modelos.
     - [`schema_editor`](https://docs.djangoproject.com/en/6.0/ref/schema-editor/) que permite hacer cambios manuales en la base de datos.
 7. Obtenemos el modelo `Post` de la aplicación `posts` (en el momento histórico actual).
 8. Recorremos todos los «posts» existentes actualmente.
-9. Reseteamos el _identificador de post_ como cadena vacía.
+9.  Reseteamos el _identificador de post_ como cadena vacía.
 10. Guardamos los cambios en la base de datos.
 11. Esta clase es la migración en sí.
 12. Se establece la dependencia de esta migración justo con la anterior.
@@ -830,6 +831,33 @@ Creamos y aplicamos la migración correspondiente:
     ```
 
 Ahora efectivamente ya hemos completado este proceso de migración manual que conlleva varios pasos pero que asegura una consistencia en la base de datos con respecto al modelo que estamos implementado.
+
+#### Rellenar al guardar
+
+Aunque este paso no forma parte del proceso de migración en sí mismo, se hace necesario tenerlo en cuenta.
+
+Cuando guardamos un objeto de tipo `Post` en la base de datos, habría que implementar algún mecanismo para poder darle un valor al nuevo campo `pid` (que además debe ser único).
+
+Para ello aprovechamos el método [`save()`](#creacion-del-objeto) del modelo y así cada vez que se guarde un nuevo objeto se rellenará el campo:
+
+```python title="posts/models.py" hl_lines="15"
+import hashlib
+
+from django.db import models
+from django.utils.text import slugify
+
+
+class Post(models.Model):
+    title = models.CharField(max_length=256)
+    slug = models.SlugField(max_length=256, unique=True)
+    content = models.TextField()
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            self.slug = slugify(self.title)
+            self.pid = hashlib.md5(self.title.encode()).hexdigest()
+        super().save(*args, **kwargs)
+```
 
 ## Base de datos
 

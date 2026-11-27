@@ -6,6 +6,9 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+- Django: Modelos
+  - Añade apartado sobre rellenar al guardar.
+
 ## Version 3.6.0
 
 Publicada el 26-11-2026
