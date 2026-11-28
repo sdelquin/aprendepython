@@ -8,6 +8,8 @@ Publicada el DD-MM-YYYY
 
 - Django: Modelos
   - Añade apartado sobre rellenar al guardar.
+- Django: URLs
+  - Corrige errores menores.
 
 ## Version 3.6.0
 

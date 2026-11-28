@@ -563,11 +563,13 @@ Supongamos un <span class="example">ejemplo:material-flash:</span> donde **cambi
 
 <span class="dj-level">:material-signal-cellular-3: Django avanzado</span>
 
-A la hora de definir los patrones en las URLs, Django incluye las [expresiones regulares](https://docs.djangoproject.com/en/stable/topics/http/urls/#using-regular-expressions). Es una técnica muy potente ya que permite ir más allá de los formatos «básicos» y definir reglas más específicas.
+A la hora de definir patrones en URLs, Django incluye las [expresiones regulares](https://docs.djangoproject.com/en/stable/topics/http/urls/#using-regular-expressions). Es una técnica muy potente ya que permite ir más allá de los formatos «básicos» y definir reglas más específicas.
 
-En este escenario, en vez de utilizar la función `path()` usaremos la función [`re_path()`](https://docs.djangoproject.com/en/stable/ref/urls/#django.urls.re_path) que, como su propio nombre indica, nos posibilita definir rutas (URLs) mediante expresiones regulares (`re`).
+En este escenario, en vez de utilizar la función `path()` usaremos la función [`re_path()`](https://docs.djangoproject.com/en/stable/ref/urls/#django.urls.re_path) que, como su propio nombre indica, nos posibilita definir rutas (URLs) mediante [expresiones regulares](../../../libreria/texto/re.md).
 
-Planteamos un <span class="example">ejemplo:material-flash:</span> en el que queremos mostrar los «posts» de un «blog» con una determinada [categoría](modelos.md#enumerados-textuales), pero con el matiz de que el _código de categoría_ es un «string» de 3 letras mayúsculas:
+Planteamos un <span class="example">ejemplo:material-flash:</span> en el que queremos mostrar los «posts» de un «blog» con una determinada [categoría](modelos.md#enumerados-textuales), pero con el matiz de que el _código de categoría_ es un «string» de 3 letras mayúsculas.
+
+Así, en la URL `/posts/filter/EDU/` tendríamos todos los «posts» relacionados con educación...
 
 === "URLs"
 
@@ -581,9 +583,9 @@ Planteamos un <span class="example">ejemplo:material-flash:</span> en el que que
 
     urlpatterns = [
         re_path(#(2)!
-            r'^(?P<category_code>[A-Z]{3})/$',#(3)!
-            views.post_by_category,
-            name='post-by-category',
+            r'^filter/(?P<category_code>[A-Z]{3})/$',#(3)!
+            views.posts_by_category,
+            name='posts-by-category',
         )
     ]
     ```
@@ -604,7 +606,7 @@ Planteamos un <span class="example">ejemplo:material-flash:</span> en el que que
     from .models import Post
 
 
-    def post_by_category(request, category_code: str):
+    def posts_by_category(request, category_code: str):
         posts = Post.objects.filter(category=category_code)
         return render(request, 'posts/post/list.html', {'posts': posts})
     ```    
