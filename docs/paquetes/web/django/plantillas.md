@@ -717,6 +717,17 @@ Retomando el <span class="example">ejemplo:material-flash:</span> anterior para 
     } 
     ```
 
+=== "Plantilla"
+
+    ```htmldjango title="shared/templates/index.html"
+    {% load "account_extras" %}
+
+    <p>Last login: {% last_login %}</p><!--(1)!-->
+    ```
+    { .annotate }
+    
+    1. También podríamos invocar la etiqueta pasando un color personalizado: `#!htmldjango {% last_login "orange" %}`
+
 #### Etiquetas de inclusión
 
 Las [etiquetas de inclusión](https://docs.djangoproject.com/en/latest/howto/custom-template-tags/#inclusion-tags) («inclusion tags») sirven para devolver una plantilla (que se incluirá en otra) con un cierto procesamiento previo.

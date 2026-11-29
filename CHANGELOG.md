@@ -10,6 +10,8 @@ Publicada el DD-MM-YYYY
   - Añade apartado sobre rellenar al guardar.
 - Django: URLs
   - Corrige errores menores.
+- Django: Plantillas
+  - Corrige errores menores en etiquetas personalizadas.
 
 ## Version 3.6.0
 
