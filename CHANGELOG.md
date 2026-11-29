@@ -6,6 +6,7 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+- Actualiza la versión de Zensical a [0.1.4](https://github.com/zensical/zensical/releases/tag/v0.1.4).
 - Django: Modelos
   - Añade apartado sobre rellenar al guardar.
 - Django: URLs
