@@ -12,6 +12,7 @@ Publicada el DD-MM-YYYY
   - Corrige errores menores.
 - Django: Plantillas
   - Corrige errores menores en etiquetas personalizadas.
+  - Corrige errores menores en procesadores de contexto.
 
 ## Version 3.6.0
 

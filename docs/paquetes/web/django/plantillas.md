@@ -1036,7 +1036,7 @@ La explicación de que en las plantillas tengamos acceso a los datos de depuraci
 
 Estos _procesadores de contexto_ se especifican en el fichero de configuración del proyecto —`TEMPLATES` → `OPTIONS` → `context_processors`— y por defecto es _una lista_ que toma los siguientes valores:
 
-```python title="main/settings.py" hl_lines="7-12"
+```python title="main/settings.py" hl_lines="7-11"
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -1044,7 +1044,6 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
-                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -1084,7 +1083,7 @@ def last_post(request) -> dict:#(1)!
 
 Para que Django «conozca» la existencia de este procesador de contexto debemos indicar su ^^ruta completa^^ en el fichero `settings.py` del proyecto:
 
-```python title="main/settings.py" hl_lines="12"
+```python title="main/settings.py" hl_lines="11"
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -1092,7 +1091,6 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
-                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
