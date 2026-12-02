@@ -8,6 +8,8 @@ Publicada el DD-MM-YYYY
 
 - Django: Estáticos
   - Mejora documentación de frameworks CSS.
+- Django: Internacionalización
+  - Añade documentación sobre marcado y traducción.
 
 ## Version 3.6.1
 

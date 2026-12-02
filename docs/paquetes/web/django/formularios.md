@@ -39,7 +39,7 @@ Supongamos por <span class="example">ejemplo:material-flash:</span> que creamos 
         Content:<br>
         <textarea name="post-content" cols="40" rows="10"></textarea><!--(4)!-->
     </p>
-    <input type="submit" value="Enviar"><!--(5)!-->
+    <input type="submit" value="Add post"><!--(5)!-->
 </form>
 ```
 { .annotate }
@@ -271,7 +271,7 @@ Ahora veamos cuál es el código que debemos introducir en la plantilla:
 <form method="post" novalidate><!--(1)!-->
     {% csrf_token %}<!--(2)!-->
     {{ form }}<!--(3)!-->
-    <input type="submit" value="Enviar"><!--(4)!-->
+    <input type="submit" value="Add post"><!--(4)!-->
 </form>
 ```
 { .annotate }
@@ -409,7 +409,7 @@ Ahora veremos cómo es el código de la plantilla:
 <form method="post" novalidate><!--(1)!-->
     {% csrf_token %}<!--(2)!-->
     {{ form }}<!--(3)!-->
-    <input type="submit" value="Enviar"><!--(4)!-->
+    <input type="submit" value="Add post"><!--(4)!-->
 </form>
 ```
 { .annotate }
