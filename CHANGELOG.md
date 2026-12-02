@@ -6,6 +6,9 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+- Django: Estáticos
+  - Mejora documentación de frameworks CSS.
+
 ## Version 3.6.1
 
 Publicada el 29-11-2026

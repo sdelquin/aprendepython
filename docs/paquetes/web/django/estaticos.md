@@ -218,10 +218,15 @@ También se crearán dos ficheros de seguimiento de paquetes (1):
 Debemos crear alguna hoja de estilos desde la que importemos _tailwind_:
 
 ```css title="shared/static/css/app.css"
-@import "tailwindcss";
+@import "tailwindcss" source(none);/*(1)!*/
+@source "../../../**/templates";/*(2)!*/
 ```
+{ .annotate }
 
-La parte «curiosa» que tiene Tailwind es que «rastrea» nuestro HTML en busca de clases CSS que le «pertenezcan». Así, una vez identificadas, genera un CSS de salida que realmente es el que deberemos incluir en nuestras plantillas.
+1. Importamos Tailwind deshabilitando la búsqueda automática.
+2. Indicamos que la ruta de búsqueda sean las plantillas Django.
+
+La parte «curiosa» que tiene Tailwind es que [«rastrea» los ficheros HTML](https://tailwindcss.com/docs/detecting-classes-in-source-files) en busca de clases CSS que le «pertenezcan». Así, una vez identificadas, genera un CSS de salida que realmente es el que deberemos incluir en nuestras plantillas.
 
 Por tanto necesitamos **lanzar un proceso** (en el entorno de desarrollo) que «escuche» los cambios que realizamos en las plantillas y se encargue de regenerar (compilar) esas reglas de estilo.
 
@@ -269,7 +274,7 @@ Para el <span class="example">ejemplo:material-flash:</span> del «blog» usarem
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title></title>
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}"><!--(1)!-->
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}"><!--(2)!-->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}"><!--(2)!-->
   </head>
 
   <body>
@@ -303,7 +308,7 @@ Un <span class="example">ejemplo:material-flash:</span> sencillo sería modifica
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title></title>
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
   </head>
 
   <body class="bg-violet-300"><!--(1)!-->
@@ -316,15 +321,19 @@ Un <span class="example">ejemplo:material-flash:</span> sencillo sería modifica
 ```
 { .annotate }
 
-3. Añadimos un fondo de [color](https://tailwindcss.com/docs/colors) violeta claro.
+1. Añadimos un fondo de [color](https://tailwindcss.com/docs/colors) violeta claro.
 
+!!! info "Preflight"
+
+    La sentencia `#!css @import "tailwindcss";` incluye [Preflight](https://tailwindcss.com/docs/preflight) el conjunto base de estilos de Tailwind. _Preflight_ normaliza elementos HTML eliminando los estilos «adicionales» habituales.
+    
 ## Lucide
 
 <span class="dj-level">:material-signal-cellular-3: Django avanzado</span>
 
-Siempre resulta útil disponer de un conjunto de iconos para utilizar en el «frontend» de nuestros proyectos web. Lamentablemente Tailwind no dispone de iconos «propios» con lo que necesitamos alguna librería externa.
+Prácticamente todas las aplicaciones web utilizan **iconos**. Lamentablemente Tailwind no dispone de iconos «propios» con lo que necesitamos recurrir a alguna librería externa.
 
-Hay cientos de recursos para incorporar iconos, pero en este caso me centraré en [Lucide :simple-lucide:](https://lucide.dev/). Se trata de un proyecto con mucha relevancia y que incorpora gran cantidad de iconos.
+Hay múltiples proyectos que ofrecen iconos para incorporar en páginas web. En este caso me centraré en [Lucide :simple-lucide:](https://lucide.dev/). Se trata de un proyecto con mucha relevancia y que incorpora gran cantidad de iconos.
 
 ### Instalación
 
@@ -346,6 +355,8 @@ El comando anterior creará una carpeta `node_modules` con **multitud** de fiche
 ### Configuración
 
 Para poder acceder a los archivos creados en `node_modules` desde las plantillas Django, necesitamos especificar en la configuración del proyecto que dicha carpeta contiene **estáticos**.
+
+Como ya se comentó [aquí](#ubicacion) Django busca (por defecto) los archivos estáticos en las carpetas `static` de cada aplicación definida en `settings.py`. Pero es posible indicarle rutas alternativas de búsqueda de estáticos mediante `STATICFILES_DIRS`.
 
 Para ello añadimos la siguiente línea al fichero `settings.py`:
 
@@ -372,7 +383,7 @@ Simplemente necesitamos cargar el archivo `lucide.css` desde nuestra plantilla b
     <title></title>
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <link rel="stylesheet" href="{% static 'lucide-static/font/lucide.css' %}">
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
   </head>
 
   <body class="bg-violet-300">
@@ -429,7 +440,6 @@ Por <span class="example">ejemplo:material-flash:</span> vamos a incluir el icon
         </ul>
         ```
 
-
 ## Bootstrap
 
 <span class="dj-level">:material-signal-cellular-3: Django avanzado</span>
@@ -467,6 +477,8 @@ También se crearán dos ficheros de seguimiento de paquetes (1):
 
 Para poder acceder a los archivos creados en `node_modules` desde las plantillas Django, necesitamos especificar en la configuración del proyecto que dicha carpeta contiene **estáticos**.
 
+Como ya se comentó [aquí](#ubicacion) Django busca (por defecto) los archivos estáticos en las carpetas `static` de cada aplicación definida en `settings.py`. Pero es posible indicarle rutas alternativas de búsqueda de estáticos mediante `STATICFILES_DIRS`.
+
 Para ello añadimos la siguiente línea al fichero `settings.py`:
 
 ```python title="main/settings.py"
@@ -483,7 +495,7 @@ Dado que Bootstrap utiliza ficheros `.css` y `.js` necesitamos cargarlos correct
 
 Suponiendo que disponemos de una [plantilla base](plantillas.md#herencia) tendríamos que añadir lo siguiente:
 
-```htmldjango title="shared/templates/base.html" hl_lines="1 9-10 21"
+```htmldjango title="shared/templates/base.html" hl_lines="1 9-10 15 21"
 {% load static %}<!--(1)!-->
 
 <!DOCTYPE html>
@@ -494,7 +506,7 @@ Suponiendo que disponemos de una [plantilla base](plantillas.md#herencia) tendr�
     <title></title>
     <link rel="stylesheet" href="{% static 'bootstrap/dist/css/bootstrap.min.css' %}"><!--(2)!-->
     <link rel="stylesheet" href="{% static 'bootstrap-icons/font/bootstrap-icons.min.css' %}"><!--(3)!-->
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}"><!--(4)!-->
+    <link rel="stylesheet" href="{% static 'css/base.css' %}"><!--(4)!-->
   </head>
 
   <body>
@@ -517,6 +529,33 @@ Suponiendo que disponemos de una [plantilla base](plantillas.md#herencia) tendr�
 6. Cargamos los scripts de Bootstrap.
 
 :material-check-all:{ .blue } A partir de aquí ya podremos usar [todos los recursos](https://getbootstrap.com/docs/) que nos proporciona Bootstrap para diseñar una interfaz de usuario moderna, responsiva y funcional.
+
+### Modo de uso
+
+La [documentación](https://getbootstrap.com/docs/) de Bootstrap es muy completa y explica todo lo que podemos hacer con el _framework_.
+
+Un <span class="example">ejemplo:material-flash:</span> podría ser modificar el listado de «posts» de nuestro «blog»:
+
+```htmldjango title="posts/templates/posts/post/list.html" hl_lines="4-17"
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {% for post in posts %}
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ post.title }}</h5>
+              <h6 class="card-subtitle mb-2 text-body-secondary">{{ post.get_category_display }}</h6>
+              <p class="card-text">{{ post.content }}</p>
+              <a href="{{ post.get_absolute_url }}" class="card-link"><i class="bi bi-box-arrow-up-right"></i> Post detail</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+{% endblock %}
+```
 
 ### Modales
 
