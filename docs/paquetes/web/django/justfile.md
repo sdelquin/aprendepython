@@ -231,7 +231,8 @@ zip:
         "htmlcov/*" \
         "*.log" \
         ".DS_Store" \
-        "*/.DS_Store"
+        "*/.DS_Store" \
+        "node_modules/*"
 
 # Generate random secret key
 [group('production')]

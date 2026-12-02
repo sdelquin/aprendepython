@@ -10,6 +10,8 @@ Publicada el DD-MM-YYYY
   - Mejora documentación de frameworks CSS.
 - Django: Internacionalización
   - Añade documentación sobre marcado y traducción.
+- Django: Justfile
+  - Ignora node_modules en receta zip.
 
 ## Version 3.6.1
 
