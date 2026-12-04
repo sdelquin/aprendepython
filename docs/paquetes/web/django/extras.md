@@ -56,8 +56,16 @@ La instalación del paquete es muy sencilla:
 === "*uv* &nbsp;:simple-uv:{.uv}"
 
     ```console
-    $ uv add --dev django-browser-reload
+    $ uv add django-browser-reload
     ```
+
+    !!! tip "Dependencia de desarrollo"
+    
+        Dado que `django-browser-reload` debería ser una dependencia únicamente de [desarrollo](../../../entornos/desarrollo/fases.md#fase-de-pruebas) sería más «ortodoxo» instalarla como [dependencia de desarrollo](../../../entornos/ide/uv.md#dependencias-de-desarrollo):
+
+        ```console
+        $ uv add --dev django-browser-reload
+        ```
 
 ### Configuración
 
@@ -98,9 +106,260 @@ Una vez que lancemos el _servidor de desarrollo_ ya estaremos en disposición de
 
 [`django-crispy-forms`](https://django-crispy-forms.readthedocs.io/en/latest/) es un paquete Python que proporciona utilidades para renderizar formularios de una manera elegante y reutilizable en Django.
 
-Este paquete permite trabajar con [distintos «frameworks» CSS](https://django-crispy-forms.readthedocs.io/en/latest/install.html#template-packs). Uno de los más utilizados es **Bootstrap**. En esta sección veremos cómo manejar formularios e integrarlos con estas herramientas.
+Este paquete permite trabajar con [distintos «frameworks» CSS](https://django-crispy-forms.readthedocs.io/en/latest/install.html#template-packs) entre los que se encuentran tanto [Tailwind](estaticos.md#tailwind) como [Bootstrap](estaticos.md#bootstrap).
 
-### Instalación
+En esta sección veremos cómo manejar formularios e integrarlos mediante estas herramientas.
+
+### Crispy Tailwind
+
+A continuación analizaremos el «sabor» de _Crispy Forms_ para Tailwind.
+
+#### Instalación
+
+Lo primero será [integrar Tailwind](estaticos.md#tailwind) en nuestro proyecto.
+
+Hecho esto y dado que vamos a trabajar con Tailwind, podemos utilizar directamente el paquete [`crispy-tailwind`](https://github.com/django-crispy-forms/crispy-tailwind) que, como su nombre indica, nos va a permitir usar Tailwind y que también nos instalará (como dependencia) el paquete `django-crispy-forms`.
+
+La instalación del paquete es muy sencilla:
+
+=== "*venv* :octicons-package-24:{.blue}"
+
+    ```console
+    $ pip install crispy-tailwind
+    ```
+
+=== "*uv* &nbsp;:simple-uv:{.uv}"
+
+    ```console
+    $ uv add crispy-tailwind
+    ```
+
+!!! warning "Plantillas en el entorno virtual"
+
+    Para que las plantillas y clases _Tailwind_ incluidas en el paquete `crispy-tailwind` dentro del entorno virtual puedan ser encontradas por la herramienta `tailwindcss` debemos incluir la ruta en el punto de entrada:
+
+    ```css title="shared/static/css/app.css" hl_lines="2"
+    @import "tailwindcss";
+    @source "../../../.venv";
+    @source not "../../../node_modules";
+    ```
+
+#### Configuración
+
+Para configurar `crispy-tailwind` debemos añadir ciertas líneas a `settings.py`:
+
+```python title="main/settings.py"
+INSTALLED_APPS = (
+    # ...
+    'crispy_forms',
+    'crispy_tailwind',
+    # ...
+)
+
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'tailwind'
+CRISPY_TEMPLATE_PACK = 'tailwind'
+```
+
+#### Modo de uso
+
+La forma más simple de utilizar este paquete es mediante el **filtro** [`|crispy`](https://django-crispy-forms.readthedocs.io/en/latest/filters.html).
+
+Si tomamos como <span class="example">ejemplo:material-flash:</span> el [formulario de modelo para añadir un «post»](formularios.md#formularios-de-modelo) en un «blog», la plantilla nos quedaría de la siguiente manera:
+
+```htmldjango title="posts/templates/posts/post/add.html" hl_lines="1 7"
+{% load crispy_forms_tags %}<!--(1)!-->
+
+{% block content %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form|crispy }}<!--(2)!-->
+    <button class="rounded-2xl bg-cyan-500 text-white p-3 cursor-pointer">Add post</button>
+</form>
+
+{% endblock %}
+```
+{ .annotate }
+
+1. Cargamos el filtro «crispy».
+2. Renderizamos el formulario mediante `crispy-forms`.
+
+Pero existe una aproximación más personalizable y es utilizar la **etiqueta de plantilla** [`{% crispy %}`](https://django-crispy-forms.readthedocs.io/en/latest/crispy_tag_forms.html).
+
+Como <span class="example">ejemplo:material-flash:</span> de uso de esta etiqueta vamos a implementar formularios y plantillas para [inicio de sesión](autenticacion.md#login) y [registro de usuario](autenticacion.md#registro).
+
+##### Login
+
+Veamos la implementación del inicio de sesión:
+
+=== "Formulario de clase"
+
+    ```python title="accounts/forms.py" hl_lines="1-3 5 12-36"
+    from crispy_forms.helper import FormHelper
+    from crispy_forms.layout import HTML, ButtonHolder, Field, Layout
+    from crispy_tailwind.layout import Reset, Submit
+    from django import forms
+    from django.urls import reverse
+    
+    
+    class LoginForm(forms.Form):
+        username = forms.CharField()
+        password = forms.CharField(widget=forms.PasswordInput)
+    
+        def __init__(self, *args, **kwargs):#(1)!
+            super().__init__(*args, **kwargs)#(2)!
+            self.helper = FormHelper()#(3)!
+            self.helper.attrs = {'novalidate': True}#(4)!
+            self.helper.layout = Layout(#(5)!
+                Field('username'),#(6)!
+                Field('password'),#(7)!
+                ButtonHolder(#(8)!
+                    Submit('submit', 'Login'),#(9)!
+                    Reset(#(10)!
+                        'cancel',
+                        'Cancel',
+                        onclick=f"window.location.href='{reverse('index')}'",
+                    ),
+                ),
+                HTML(#(11)!
+                    """<a class="
+                            inline-block
+                            mt-3
+                            text-indigo-800
+                            underline"
+                        href="{% url 'signup' %}">Sign up</a>
+                    """
+                ),
+            )
+    ```
+    { .annotate }
+
+    1. Será necesario sobreescribir el constructor del formulario para definir las características del renderizado.
+    2. No puede faltar la llamada al constructor de la clase base.
+    3. La clase [`FormHelper`](https://django-crispy-forms.readthedocs.io/en/latest/form_helper.html) define el comportamiento del renderizado del formulario en `django-crispy-forms`.
+    4. Añadimos el atributo `novalidate` al formulario para indicar que [no se valide desde HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation).
+    5. Utilizamos la clase [`Layout`](https://django-crispy-forms.readthedocs.io/en/latest/layouts.html) que permite cambiar la forma en la que se renderizan los campos del formulario en `django-crispy-forms`.
+    6. Incluimos en el «layout» el campo `username` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    7. Incluimos en el «layout» el campo `password` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    8. Incluimos en el «layout» un contenedor de botones [`ButtonHolder`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons).
+    9.  - Incluimos en el contenedor de botones un botón para enviar el formulario [`Submit`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons)
+        - Es posible incluir clases CSS al control HTML mediante el parámetro `css_class`.
+    10. - Incluimos en el contenedor de botones un botón para resetear el formulario [`Reset`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons)
+        - Añadimos un atributo `onclick` (que se convierte en atributo HTML) para redirigir la navegación a la URL definida.
+        - Es posible incluir clases CSS al control HTML mediante el parámetro `css_class`.
+    11. Incluimos un objeto [`HTML`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.HTML) que da flexibilidad para incluir cualquier fragmento de código HTML.
+
+=== "Plantilla"
+
+    ```htmldjango title="accounts/templates/login.html" hl_lines="2 5"
+    {% extends "base.html" %}
+    {% load crispy_forms_tags %}
+    
+    {% block content %}
+    {% crispy form %}
+    {% endblock %}
+    ```
+
+##### Registro
+
+Veamos la implementación del registro (con todos los campos requeridos):
+
+=== "Formulario de modelo"
+
+    ```python title="accounts/forms.py" hl_lines="1-3 6 13 17-48" 
+    from crispy_forms.helper import FormHelper
+    from crispy_forms.layout import HTML, ButtonHolder, Field, Layout
+    from crispy_tailwind.layout import Reset, Submit
+    from django import forms
+    from django.contrib.auth import get_user_model
+    from django.urls import reverse
+    
+    
+    class SignupForm(forms.ModelForm):
+        class Meta:
+            model = get_user_model()
+            fields = ('username', 'password', 'first_name', 'last_name', 'email')
+            required = ('username', 'password', 'first_name', 'last_name', 'email')
+            widgets = {'password': forms.PasswordInput}
+            help_texts = {'username': None}
+    
+        def __init__(self, *args, **kwargs):#(1)!
+            super().__init__(*args, **kwargs)#(2)!
+    
+            for field in self.Meta.required:#(3)!
+                self.fields[field].required = True#(4)!
+    
+            self.helper = FormHelper()#(5)!
+            self.helper.attrs = {'novalidate': True}#(6)!
+            self.helper.layout = Layout(#(7)!
+                Field('username'),#(8)!
+                Field('password'),#(9)!
+                Field('first_name'),#(10)!
+                Field('last_name'),#(11)!
+                Field('email'),#(12)!
+                ButtonHolder(#(13)!
+                    Submit('submit', 'Sign up'),#(14)!
+                    Reset(#(15)!
+                        'cancel',
+                        'Cancel',
+                        onclick=f"window.location.href='{reverse('index')}'",
+                    ),
+                ),
+                HTML(#(16)!
+                    """<a class="
+                            inline-block
+                            mt-3
+                            text-indigo-800
+                            underline"
+                        href="{% url 'login' %}">Login</a>
+                    """
+                ),
+            )
+        
+        def save(self, *args, **kwargs):
+            user = super().save(commit=False)
+            user.set_password(self.cleaned_data['password'])
+            user = super().save(*args, **kwargs)
+            return user
+    ```
+    { .annotate }
+    
+    1. Será necesario sobreescribir el constructor del formulario para definir las características del renderizado.
+    2. No puede faltar la llamada al constructor de la clase base.
+    3. Recorremos todos los campos definidos como requeridos.
+    4. Indicamos que se marquen efectivamente como requeridos.
+    5. La clase [`FormHelper`](https://django-crispy-forms.readthedocs.io/en/latest/form_helper.html) define el comportamiento del renderizado del formulario en `django-crispy-forms`.
+    6. Añadimos el atributo `novalidate` al formulario para indicar que [no se valide desde HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation).
+    7. Utilizamos la clase [`Layout`](https://django-crispy-forms.readthedocs.io/en/latest/layouts.html) que permite cambiar la forma en la que se renderizan los campos del formulario en `django-crispy-forms`.
+    8. Incluimos en el «layout» el campo `username` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    9. Incluimos en el «layout» el campo `password` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    10. Incluimos en el «layout» el campo `first_name` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    11. Incluimos en el «layout» el campo `last_name` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    12. Incluimos en el «layout» el campo `email` del formulario como un [`Field`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Field).
+    13. Incluimos en el «layout» un contenedor de botones [`ButtonHolder`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons).
+    14.  - Incluimos en el contenedor de botones un botón para enviar el formulario [`Submit`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons)
+        - Es posible incluir clases CSS al control HTML mediante el parámetro `css_class`.
+    15. - Incluimos en el contenedor de botones un botón para resetear el formulario [`Reset`](https://django-crispy-forms.github.io/crispy-tailwind/layout_objects.html#buttons)
+        - Añadimos un atributo `onclick` (que se convierte en atributo HTML) para redirigir la navegación a la URL definida.
+        - Es posible incluir clases CSS al control HTML mediante el parámetro `css_class`.
+    16. Incluimos un objeto [`HTML`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.HTML) que da flexibilidad para incluir cualquier fragmento de código HTML.
+
+=== "Plantilla"
+
+    ```htmldjango title="accounts/templates/signup.html" hl_lines="2 5"
+    {% extends "base.html" %}
+    {% load crispy_forms_tags %}
+    
+    {% block content %}
+    {% crispy form %}
+    {% endblock %}
+    ```
+
+### Crispy Bootstrap
+
+A continuación analizaremos el «sabor» de _Crispy Forms_ para Bootstrap.
+
+#### Instalación
 
 Lo primero será [integrar Bootstrap](estaticos.md#bootstrap) en nuestro proyecto.
 
@@ -120,7 +379,7 @@ La instalación del paquete es muy sencilla:
     $ uv add crispy-bootstrap5
     ```
 
-### Configuración
+#### Configuración
 
 Para configurar `crispy-bootstrap5` debemos añadir ciertas líneas a `settings.py`:
 
@@ -136,7 +395,7 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
 ```
 
-### Modo de uso
+#### Modo de uso
 
 La forma más simple de utilizar este paquete es mediante el **filtro** [`|crispy`](https://django-crispy-forms.readthedocs.io/en/latest/filters.html).
 
@@ -159,7 +418,7 @@ Pero existe una aproximación más personalizable y es utilizar la **etiqueta de
 
 Como <span class="example">ejemplo:material-flash:</span> de uso de esta etiqueta vamos a implementar formularios y plantillas para [inicio de sesión](autenticacion.md#login) y [registro de usuario](autenticacion.md#registro).
 
-#### Login
+##### Login
 
 Veamos la implementación del inicio de sesión:
 
@@ -227,9 +486,9 @@ Veamos la implementación del inicio de sesión:
     1. Cargamos las utilidades para plantillas del paquete `crispy-forms`.
     2. Así de fácil se renderiza TODO el formulario :material-emoticon-happy:
 
-#### Registro
+##### Registro
 
-Veamos la implementación del inicio de sesión (con todos los campos requeridos):
+Veamos la implementación del registro (con todos los campos requeridos):
 
 === "Formulario de modelo"
 
@@ -245,18 +504,18 @@ Veamos la implementación del inicio de sesión (con todos los campos requeridos
         def __init__(self, *args, **kwargs):#(1)!
             super().__init__(*args, **kwargs)#(2)!
 
-            for field in self.Meta.required:
-                self.fields[field].required = True
+            for field in self.Meta.required:#(3)!
+                self.fields[field].required = True#(4)!
 
-            self.helper = FormHelper()#(3)!
-            self.helper.attrs = {'novalidate': True}#(4)!
-            self.helper.layout = Layout(#(5)!
-                FloatingField('username'),#(6)!
-                FloatingField('password'),#(7)!
-                FloatingField('first_name'),#(8)!
-                FloatingField('last_name'),#(9)!
-                FloatingField('email'),#(10)!
-                Submit('signup', 'Sign up', css_class='btn-info w-100 mt-2 mb-2'),#(11)!
+            self.helper = FormHelper()#(5)!
+            self.helper.attrs = {'novalidate': True}#(6)!
+            self.helper.layout = Layout(#(7)!
+                FloatingField('username'),#(8)!
+                FloatingField('password'),#(9)!
+                FloatingField('first_name'),#(10)!
+                FloatingField('last_name'),#(11)!
+                FloatingField('email'),#(12)!
+                Submit('signup', 'Sign up', css_class='btn-info w-100 mt-2 mb-2'),#(13)!
             )
 
         def save(self, *args, **kwargs):
@@ -269,15 +528,17 @@ Veamos la implementación del inicio de sesión (con todos los campos requeridos
 
     1. Será necesario sobreescribir el constructor del formulario para definir las características del renderizado.
     2. No puede faltar la llamada al constructor de la clase base.
-    3. La clase [`FormHelper`](https://django-crispy-forms.readthedocs.io/en/latest/form_helper.html) define el comportamiento del renderizado del formulario en `django-crispy-forms`.
-    4. Añadimos el atributo `novalidate` al formulario para indicar que [no se valide desde HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation).
-    5. Utilizamos la clase [`Layout`](https://django-crispy-forms.readthedocs.io/en/latest/layouts.html) que permite cambiar la forma en la que se renderizan los campos del formulario en `django-crispy-forms`.
-    6. Incluimos en el «layout» el campo `username` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
-    7. Incluimos en el «layout» el campo `password` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
-    8. Incluimos en el «layout» el campo `first_name` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
-    9. Incluimos en el «layout» el campo `last_name` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
-    10. Incluimos en el «layout» el campo `email` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
-    11.  - Incluimos en el «layout» un botón para enviar el formulario utilizando [`Submit`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Submit).
+    3. Recorremos todos los campos definidos como requeridos.
+    4. Indicamos que se marquen efectivamente como requeridos.
+    5. La clase [`FormHelper`](https://django-crispy-forms.readthedocs.io/en/latest/form_helper.html) define el comportamiento del renderizado del formulario en `django-crispy-forms`.
+    6. Añadimos el atributo `novalidate` al formulario para indicar que [no se valide desde HTML](https://developer.mozilla.org/en-US/docs/Learn/Forms/Form_validation).
+    7. Utilizamos la clase [`Layout`](https://django-crispy-forms.readthedocs.io/en/latest/layouts.html) que permite cambiar la forma en la que se renderizan los campos del formulario en `django-crispy-forms`.
+    8. Incluimos en el «layout» el campo `username` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
+    9. Incluimos en el «layout» el campo `password` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
+    10. Incluimos en el «layout» el campo `first_name` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
+    11. Incluimos en el «layout» el campo `last_name` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
+    12. Incluimos en el «layout» el campo `email` del formulario como un [`FloatingField`](https://github.com/django-crispy-forms/crispy-bootstrap5?tab=readme-ov-file#whats-new) (presente en el paquete `crispy-bootstrap5`) que permite usar las [nuevas etiquetas flotantes](https://getbootstrap.com/docs/5.3/forms/floating-labels/) de Bootstrap.
+    13.  - Incluimos en el «layout» un botón para enviar el formulario utilizando [`Submit`](https://django-crispy-forms.readthedocs.io/en/latest/api_layout.html#layout.Submit).
         - Es posible incluir clases CSS al control HTML mediante el parámetro `css_class`.
 
 === "Plantilla"
@@ -327,7 +588,7 @@ Veamos la implementación del inicio de sesión (con todos los campos requeridos
 
 ## Sorl Thumbnail
 
-[`sorl-thumbnail`](https://sorl-thumbnail.readthedocs.io/en/latest/index.html) es un paquete Python que se integra con Django y permite generar miniaturas («thumbnails») de imágenes de manera sencilla.
+[`sorl-thumbnail`](https://sorl-thumbnail.readthedocs.io/en/latest/index.html) es un paquete Python que se integra con Django y permite generar miniaturas («thumbnails») de imágenes de manera sencilla y automática.
 
 ### Instalación
 
@@ -431,10 +692,10 @@ El paquete `sorl-thumbnail` ofrece distintos [comandos de gestión](https://sorl
 
 De menor a mayor grado de «agresividad» en el borrado tenemos estos comandos:
 
-- [`manage.py thumbnail cleanup`](https://sorl-thumbnail.readthedocs.io/en/latest/management.html#thumbnail-cleanup)
-- [`manage.py thumbnail clear`](https://sorl-thumbnail.readthedocs.io/en/latest/management.html#thumbnail-clear)
-- [`manage.py thumbnail clear_delete_referenced`](https://sorl-thumbnail.readthedocs.io/en/latest/management.html#thumbnail-clear-delete-referenced)
-- [`manage.py thumbnail clear_delete_all`](https://sorl-thumbnail.readthedocs.io/en/latest/management.html#thumbnail-clear-delete-all)
+1. [`manage.py thumbnail cleanup`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-cleanup)
+2. [`manage.py thumbnail clear`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear)
+3. [`manage.py thumbnail clear_delete_referenced`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-referenced)
+4. [`manage.py thumbnail clear_delete_all`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-all)
 
 ## Django Markdownify
 
@@ -631,24 +892,25 @@ Veamos un <span class="example">ejemplo:material-flash:</span> en el proyecto de
     
     @job#(3)!
     def post_stats() -> None:#(4)!
-        posts = pm.Post.objects.all()
-        num_posts = posts.count()
-        tot_content_length = sum(len(post.content) for post in posts)
-        avg_content_length = tot_content_length / num_posts if num_posts > 0 else 0
-        print(f'Total Posts: {num_posts}')
-        print(f'Average Content Length: {avg_content_length:.2f} characters')
+        stats = Post.objects.aggregate(#(5)!
+            num_posts=Sum(1),
+            avg_length=Avg(Length('content')),
+        )
+        print(f"Total Posts: {stats['num_posts']}")
+        print(f"Average Content Length: {stats['avg_length']:.2f} characters")
     
     ```
     { .annotate }
     
     1. Importamos el decorador.
-    2.  - Deberíamos importar con `#!python from .models import Post` pero nos llevaría a un *import circular*.
+    2.  - Deberíamos importar con `#!python from .models import Post` pero nos llevaría a un «circular import».
         - Para resolverlo, realizamos la importación de esta manera.
         - El alias `#!python as` es opcional.
     3. Marcamos la función como una tarea _django-rq_.
     4.  - Definimos la función normalmente.
         - En este caso la función no tiene parámetros pero se podrían definir aquellos parámetros necesarios.
         - En el caso de pasar argumentos estos deben ser **serializables**. Por defecto se [utiliza el módulo `pickle` como serializador](https://python-rq.org/docs/jobs/#job--queue-creation-with-custom-serializer), pero se podrían definir otros serializadores alternativos.
+    5. Utilizamos [operaciones de agregación](modelos.md#agregacion) para obtener las estadísticas.
 
 
 === "Modelo"
@@ -781,20 +1043,33 @@ Una tarea bastante habitual en cualquier aplicación web es notificar a los usua
 
 ### Configuración
 
-Es necesario definir —al menos— las siguientes variables en el fichero de configuración del proyecto:
+Es necesario definir —al menos— las siguientes [variables de correo](https://docs.djangoproject.com/en/stable/topics/email/#configuring-email) en el fichero de configuración del proyecto:
 
-```python title="main/settings.py"
-EMAIL_HOST = 'email-host'
-EMAIL_PORT = 'email-port'
-EMAIL_HOST_USER = 'email-host-user'
-EMAIL_HOST_PASSWORD = 'email-host-password'
-DEFAULT_FROM_EMAIL = 'default-from-email'#(1)!
+```python title="main/settings.py" hl_lines="3-9 13"
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'email-service-host',
+            'use_tls': True,#(1)!
+            'username': 'email-service-username',
+            'password': 'email-service-password',
+        },
+    },
+}
+
+DEFAULT_FROM_EMAIL = 'default-from-email'#(2)!
 ```
 { .annotate }
 
-1.  - Se trata del correo electrónico origen que verá el usuario notificado.
+1. Usar TLS ya implica que `port=587`.
+2.  - Se trata del correo electrónico origen que verá el usuario notificado.
     - Aunque este dato no es oligatorio, resulta cómodo fijarlo aquí y poder usarlo en el resto de la aplicación.
     - Suele ser habitual algo del estilo `#!python 'noreply@example.com'`
+
+!!! warning "Django 6.1"
+
+    A partir de **Django 6.1** la [configuración de correo](https://docs.djangoproject.com/en/stable/howto/mailers-migration/#migrating-to-mailers) cambió. En vez de disponer de variables «sueltas» en `settings.py` hay que integrarlas en los «mailers».
 
 #### Brevo
 
@@ -804,15 +1079,34 @@ Una vez dados de alta en _Brevo_, tendremos que acceder a la [sección de config
 
 | Configuración | Valor |
 | --- | --- |
-| `EMAIL_HOST` | `#!python 'smtp-relay.brevo.com'` |
-| `EMAIL_PORT` | 587 |
-| `EMAIL_HOST_USER` | Correo de «Iniciar Sesión/Login» de tu configuración SMTP<br>Típicamente algo en la forma `a7f45c86e@smtp-brevo.com` |
-| `EMAIL_HOST_PASSWORD` | Valor de clave SMTP<br>:warning: Sólo aparecerá la primera vez (guárdala en sitio seguro) |
-| `DEFAULT_FROM_EMAIL` | El correo electrónico que usaste para crear la cuenta [brevo.com](https://brevo.com) |
+| Host | `#!python 'smtp-relay.brevo.com'` |
+| Puerto | 587 |
+| TLS | Sí |
+| Usuario | Correo de «Iniciar Sesión/Login» de tu configuración SMTP<br>Típicamente algo en la forma `a7f45c86e@smtp-brevo.com` |
+| Contraseña | Valor de clave SMTP<br>:warning: Sólo aparecerá la primera vez (guárdala en sitio seguro) |
+| Correo desde... | El correo electrónico que usaste para crear la cuenta [brevo.com](https://brevo.com) |
 
-!!! danger "EMAIL_HOST_PASSWORD"
+Con todo lo anterior, la configuración de «mailers» en el proyecto qudaría tal que así:
 
-    Nunca expongas el contenido de `EMAIL_HOST_PASSWORD` ni lo incluyas en el control de versiones de tu proyecto. El paquete [`prettyconf`](../../../paquetes/config/prettyconf.md) puede ser de gran ayuda.
+```python title="main/settings.py" hl_lines="5 7-8"
+MAILERS = {
+    'default': {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp-relay.brevo.com',
+            'use_tls': True,
+            'username': 'brevo-username',
+            'password': 'brevo-password',
+        },
+    },
+}
+
+DEFAULT_FROM_EMAIL = 'default-from-email'
+```
+
+!!! danger "Credenciales de correo"
+
+    Nunca expongas las credenciales (usuario y contraseña) del correo ni las incluyas en el control de versiones de tu proyecto. El paquete [`prettyconf`](../../../paquetes/config/prettyconf.md) puede ser de gran ayuda.
 
 ### Modo de uso
 
@@ -902,7 +1196,7 @@ Supogamos el siguiente <span class="example">ejemplo:material-flash:</span> en e
 
 === "Vista"
 
-    ```python title="posts/views.py" hl_lines="3 5 13-16"
+    ```python title="posts/views.py" hl_lines="3 5 13-22"
     from django.core.mail import EmailMessage
     from django.shortcuts import redirect, render
     from django.template.loader import render_to_string#(1)!

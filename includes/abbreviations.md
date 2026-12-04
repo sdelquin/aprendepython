@@ -67,6 +67,7 @@
 *[SVG]: Scalable Vector Graphics
 *[TDD]: Test-Driven Development
 *[TIOBE]: The Importance Of Being Earnest
+*[TLS]: Transport Layer Security
 *[TPU]: Tensor Processing Unit
 *[UML]: Unified Modeling Language
 *[URL]: Uniform Resource Locators
