@@ -16,6 +16,8 @@ Publicada el DD-MM-YYYY
   - Ignora node_modules en receta zip.
 - Django: Extras
   - Mejora documentación sobre paquetes.
+- Prácticas de desarrollo: Git
+  - Añade nota sobre `git checkout`.
 
 ## Version 3.6.1
 

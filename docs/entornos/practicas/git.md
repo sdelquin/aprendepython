@@ -825,6 +825,17 @@ A continuación se muestran dos <span class="example">ejemplos:material-flash:</
 
     Con el comando **`git switch -`** volvemos a la rama anterior.    
 
+??? note "git checkout"
+
+    El comando **`git checkout`**[:octicons-link-external-16:](https://git-scm.com/docs/git-checkout) se ha utilizado históricamente para gestionar ramas, pero también para «muchas otras cosas».
+
+    Con las nuevas versiones de `git` este comando se ha ido reemplazando por comandos más especializados y que generen menos ambigüedad:
+
+    ![Git Switch vs Git Checkout](./images/git/git-switch_vs_git-checkout.png)
+    ///caption
+    Fuente: <https://www.datacamp.com/tutorial/git-switch-vs-checkout>
+    ///
+
 ### Subir cambios
 
 El comando **`git push`**[:octicons-link-external-16:](https://git-scm.com/docs/git-push) es el que se utiliza para **subir cambios** (desde _local_ a _upstream_) dentro del control de versiones.
