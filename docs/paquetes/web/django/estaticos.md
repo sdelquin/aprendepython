@@ -218,13 +218,13 @@ También se crearán dos ficheros de seguimiento de paquetes (1):
 Debemos crear alguna hoja de estilos desde la que importemos _tailwind_:
 
 ```css title="shared/static/css/app.css"
-@import "tailwindcss" source(none);/*(1)!*/
-@source "../../../**/templates";/*(2)!*/
+@import "tailwindcss";/*(1)!*/
+@source not "../../../node_modules";/*(2)!*/
 ```
 { .annotate }
 
-1. Importamos Tailwind deshabilitando la búsqueda automática.
-2. Indicamos que la ruta de búsqueda sean las plantillas Django.
+1. Importamos Tailwind.
+2. Indicamos que no incluya en la ruta de búsqueda la carpeta `node_modules`.
 
 La parte «curiosa» que tiene Tailwind es que [«rastrea» los ficheros HTML](https://tailwindcss.com/docs/detecting-classes-in-source-files) en busca de clases CSS que le «pertenezcan». Así, una vez identificadas, genera un CSS de salida que realmente es el que deberemos incluir en nuestras plantillas.
 

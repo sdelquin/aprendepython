@@ -8,6 +8,7 @@ Publicada el DD-MM-YYYY
 
 - Django: Estáticos
   - Mejora documentación de frameworks CSS.
+  - Corrige configuración Tailwind.
 - Django: Internacionalización
   - Añade documentación sobre marcado y traducción.
 - Django: Justfile
