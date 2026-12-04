@@ -6,6 +6,10 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+## Version 3.6.2
+
+Publicada el 04-12-2026
+
 - Actualiza la versión de Zensical a [0.1.5](https://github.com/zensical/zensical/releases/tag/v0.1.5).
 - Django: Estáticos
   - Mejora documentación de frameworks CSS.
