@@ -6,6 +6,7 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+- Actualiza la versión de Zensical a [0.1.5](https://github.com/zensical/zensical/releases/tag/v0.1.5).
 - Django: Estáticos
   - Mejora documentación de frameworks CSS.
   - Corrige configuración Tailwind.
