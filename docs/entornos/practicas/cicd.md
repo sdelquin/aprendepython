@@ -139,7 +139,7 @@ sequenceDiagram
 
 Veamos a continuación un <span class="example">ejemplo:material-flash:</span> de _workflow_ para automatizar las [pruebas](../pruebas/) de un proyecto [Python](../desarrollo/python.md) gestionado[^1] mediante [uv](../ide/uv.md) pero **variando las versiones de Python**:
 
-```yaml title=".github/workflows/tests.yml" linenums="1" hl_lines="10-12"
+```yaml title=".github/workflows/tests.yml" linenums="1" hl_lines="11-13"
 name: Tests
 
 on:

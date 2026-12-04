@@ -18,6 +18,8 @@ Publicada el DD-MM-YYYY
   - Mejora documentación sobre paquetes.
 - Prácticas de desarrollo: Git
   - Añade nota sobre `git checkout`.
+- Prácticas de desarrollo: CI/CD
+  - Corrige errores menores.
 
 ## Version 3.6.1
 
