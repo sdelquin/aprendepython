@@ -11,8 +11,11 @@ Publicada el DD-MM-YYYY
   - Corrige configuración Tailwind.
 - Django: Internacionalización
   - Añade documentación sobre marcado y traducción.
+  - Corrige errores menores.
 - Django: Justfile
   - Ignora node_modules en receta zip.
+- Django: Extras
+  - Mejora documentación sobre paquetes.
 
 ## Version 3.6.1
 
