@@ -8,6 +8,10 @@ Publicada el DD-MM-YYYY
 
 - Django: Extras
   - Corrige errores menores.
+- Django: Estáticos
+  - Corrige compilación para Tailwind.
+- Django: Justfile
+  - Corrige receta para Tailwind.
 
 ## Version 3.6.2
 

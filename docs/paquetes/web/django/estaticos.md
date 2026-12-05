@@ -248,10 +248,10 @@ Aquí identificamos tres elementos:
 
 ??? note "Producción"
 
-    En un entorno de producción no es necesario «escuchar» los cambios, lo único que necesitamos es generar directamente el fichero compilado CSS:
+    En un entorno de producción no es necesario «escuchar» los cambios, lo único que necesitamos es generar directamente el fichero compilado CSS (aprovechando para «minificarlo»):
 
     ```console
-    $ npx tailwindcss -i shared/static/css/app.css -o shared/static/css/tailwind.css
+    $ npx tailwindcss build -i shared/static/css/app.css -o shared/static/css/tailwind.css --minify
     ```
 
     ??? abstract "justfile"

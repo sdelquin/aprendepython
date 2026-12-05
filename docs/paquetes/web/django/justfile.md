@@ -275,7 +275,7 @@ poedit app locale="es":
 # Launch Django RQ worker (development) through watchdog
 [group('redis')]
 rq:
-    uv run watchmedo auto-restart --pattern=tasks.py --recursive -- ./manage.py rqworker 
+    uv run watchmedo auto-restart -i="node_modules;.venv" --patterns="**/tasks.py" --recursive -- ./manage.py rqworker
 
 alias tw:=tailwind-watch
 # Build (and watch) Tailwind CSS (for development)
@@ -288,7 +288,7 @@ tailwind-watch:
 [group('static')]
 tailwind:
     #!/usr/bin/env bash
-    npx tailwindcss -i shared/static/css/app.css -o shared/static/css/tailwind.css
+    npx tailwindcss build -i shared/static/css/app.css -o shared/static/css/tailwind.css --minify
 ```
 
 ## Invocar recetas
