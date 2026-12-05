@@ -688,14 +688,14 @@ Por tanto la carpeta resultante donde se guardan las miniaturas generadas sería
 
 #### Comandos de gestión de miniaturas
 
-El paquete `sorl-thumbnail` ofrece distintos [comandos de gestión](https://sorl-thumbnail.readthedocs.io/en/latest/management.html) para borrar miniaturas, resetear la base de datos, hacer limpieza etc.
+El paquete `sorl-thumbnail` ofrece distintos [comandos de gestión](admin.md#comandos-de-gestion) para borrar miniaturas, resetear la base de datos, hacer limpieza etc.
 
 De menor a mayor grado de «agresividad» en el borrado tenemos estos comandos:
 
-1. [`manage.py thumbnail cleanup`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-cleanup)
-2. [`manage.py thumbnail clear`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear)
-3. [`manage.py thumbnail clear_delete_referenced`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-referenced)
-4. [`manage.py thumbnail clear_delete_all`](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-all)
+1. `manage.py thumbnail cleanup` [:lucide-external-link:](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-cleanup)
+2. `manage.py thumbnail clear` [:lucide-external-link:](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear)
+3. `manage.py thumbnail clear_delete_referenced` [:lucide-external-link:](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-referenced)
+4. `manage.py thumbnail clear_delete_all` [:lucide-external-link:](https://sorl-thumbnail.readthedocs.io/en/stable/management.html#thumbnail-clear-delete-all)
 
 ## Django Markdownify
 
@@ -885,6 +885,8 @@ Veamos un <span class="example">ejemplo:material-flash:</span> en el proyecto de
 === "Tarea"
 
     ```python title="posts/tasks.py"
+    from django.db.models import Avg, Sum
+    from django.db.models.functions import Length
     from django_rq import job#(1)!
     
     import posts.models as pm#(2)!
@@ -892,7 +894,7 @@ Veamos un <span class="example">ejemplo:material-flash:</span> en el proyecto de
     
     @job#(3)!
     def post_stats() -> None:#(4)!
-        stats = Post.objects.aggregate(#(5)!
+        stats = pm.Post.objects.aggregate(#(5)!
             num_posts=Sum(1),
             avg_length=Avg(Length('content')),
         )
@@ -915,7 +917,7 @@ Veamos un <span class="example">ejemplo:material-flash:</span> en el proyecto de
 
 === "Modelo"
 
-    ```python title="posts/models.py" hl_lines="4 15-19"
+    ```python title="posts/models.py" hl_lines="4 19"
     from django.db import models
     from django.utils.text import slugify
     
@@ -1007,31 +1009,36 @@ Para solucionarlo, podemos hacer uso del paquete [`watchdog`](https://github.com
 === "*uv* &nbsp;:simple-uv:{.uv}"
 
     ```console
-    $ uv add --dev watchdog #(1)!
+    $ uv add watchdog
     ```
-    { .annotate }
+
+    !!! tip "Dependencia de desarrollo"
     
-    1. Dado que es una utilidad exclusivamente para la fase de desarrollo, utilizamos el modificador `--dev` para indicar que sólo se instale en dicho contexto.
+        Dado que `watchdog` debería ser una dependencia únicamente de [desarrollo](../../../entornos/desarrollo/fases.md#fase-de-pruebas) sería más «ortodoxo» instalarla como [dependencia de desarrollo](../../../entornos/ide/uv.md#dependencias-de-desarrollo):
+
+        ```console
+        $ uv add --dev watchdog
+        ```
 
 Suponiendo que las tareas RQ las estamos escribiendo en ficheros `tasks.py` se podría usar el siguiente comando `watchdog` para recargar los cambios:
 
 === "*venv* :octicons-package-24:{.blue}"
 
     ```console
-    $ watchmedo auto-restart --pattern=tasks.py --recursive -- ./manage.py rqworker #(1)!
+    $ uv run watchmedo auto-restart -i="node_modules;.venv" --patterns="**/tasks.py" --recursive -- ./manage.py rqworker #(1)!
     ```
     { .annotate }
 
-    1. Si quisiéramos recargar tras un cambio en cualquier fichero Python tendríamos que modificar el argumento: `--pattern=*.py`
+    1. Si quisiéramos recargar tras un cambio en cualquier fichero Python tendríamos que modificar el argumento: `--patterns="*.py"`
 
 === "*uv* &nbsp;:simple-uv:{.uv}"
 
     ```console
-    $ uv run watchmedo auto-restart --pattern=tasks.py --recursive -- ./manage.py rqworker #(1)!
+    $ uv run watchmedo auto-restart -i="node_modules;.venv" --patterns="**/tasks.py" --recursive -- ./manage.py rqworker #(1)!
     ```
     { .annotate }
 
-    1. Si quisiéramos recargar tras un cambio en cualquier fichero Python tendríamos que modificar el argumento: `--pattern=*.py`
+    1. Si quisiéramos recargar tras un cambio en cualquier fichero Python tendríamos que modificar el argumento: `--pattern="*.py"`
 
     ??? abstract "justfile"
 
@@ -1196,7 +1203,7 @@ Supogamos el siguiente <span class="example">ejemplo:material-flash:</span> en e
 
 === "Vista"
 
-    ```python title="posts/views.py" hl_lines="3 5 13-22"
+    ```python title="posts/views.py" hl_lines="1 3 5 13-23"
     from django.core.mail import EmailMessage
     from django.shortcuts import redirect, render
     from django.template.loader import render_to_string#(1)!
@@ -1218,6 +1225,7 @@ Supogamos el siguiente <span class="example">ejemplo:material-flash:</span> en e
                     body=body,
                     to=['super@blog.com'],
                 )
+                email.content_subtype = 'html'
                 email.send()#(6)!
                 return redirect('posts:post-list')
         else:
@@ -1289,7 +1297,7 @@ Este paquete proporciona la clase [`ColorField`](https://github.com/fabiocaccamo
 
 Veamos un <span class="example">ejemplo:material-flash:</span> para almacenar el ^^color de la categoría de un «post»^^ en un proyecto de «blog»:
 
-```python title="categories/models.py" hl_lines="9"
+```python title="categories/models.py" hl_lines="1 9"
 from colorfield.fields import ColorField
 from django.db import models
 
