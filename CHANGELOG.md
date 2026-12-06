@@ -18,6 +18,8 @@ Publicada el DD-MM-YYYY
   - Modifica apartado sobre conversiones personalizadas.
 - PDF: WeasyPrint
   - Corrige errores menores.
+- Django: Middleware
+  - Corrige errores menores.
 
 ## Version 3.6.2
 

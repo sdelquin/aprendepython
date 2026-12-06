@@ -283,7 +283,5 @@ Imaginemos un <span class="example">ejemplo:material-flash:</span> en el que que
 
 Ahora cada vez que se realice una petición a nuestro «blog» quedará registrado su tiempo de carga por pantalla:
 
-```console
-⏱️ Request to /es/posts/ took 4.9818 ms
-[04/Dec/2025 09:25:21] "GET /es/posts/ HTTP/1.1" 200 229
-```
+    ⏱️ Request to /es/posts/ took 4.9818 ms
+    [04/Dec/2025 09:25:21] "GET /es/posts/ HTTP/1.1" 200 229
