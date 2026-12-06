@@ -6,6 +6,10 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+## Version 3.6.3
+
+Publicada el 06-12-2026
+
 - Django: Extras
   - Corrige errores menores.
 - Django: Estáticos
