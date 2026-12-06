@@ -86,7 +86,7 @@ MESSAGE="Talk is cheap, show me the code"
 
 Por defecto, cualquier valor que le demos a una variable mediante `prettyconf` se interpretará como una **cadena de texto** (`#!python str`).
 
-Pero es posible indicar **conversiones explícitas** en la propia llamada a la función:
+Pero es posible indicar [conversiones explícitas](https://prettyconf.readthedocs.io/en/latest/casts.html#builtin-casts) en la propia llamada a la función:
 
 <div class="annotate" markdown>
 | Conversión | Explicación | Valor `ITEM` | Ejemplo |
@@ -121,25 +121,51 @@ Pero es posible indicar **conversiones explícitas** en la propia llamada a la f
 
 ### Conversiones personalizadas
 
-Además de las conversiones predefinidas es posible crear conversiones personalizadas mediante una función propia.
+Además de las conversiones predefinidas es posible crear [conversiones personalizadas](https://prettyconf.readthedocs.io/en/latest/casts.html#custom-casts) mediante una función propia.
 
-Por <span class="example">ejemplo:material-flash:</span>, supongamos una configuración que almacena **latitud y longitud** de un determinado lugar (_geolocalización_):
+Por <span class="example">ejemplo:material-flash:</span>, supongamos que queremos definir una serie de credenciales de acceso a servidores, con un formato similar al siguiente:
 
-```python title="settings.py"
-def geoloc(loc: str) -> tuple[float, float]:
-    return tuple(float(v) for v in loc.split(','))
+    psf.com:guido:secret|python.org:rossum:hidden
 
-TEIDE_GPS = config('TEIDE_GPS', cast=geoloc)#(1)!
+Cada «bloque» viene separado por `|` y dentro nos vienen tres valores: dominio, nombre de usuario y contraseña. Lo que buscamos es obtener la siguiente estructura de datos (_lista de diccionarios_):
+
+```python
+[
+    {
+        'domain': 'psf.com',
+        'username': 'guido',
+        'password': 'secret',
+    },
+    {
+        'domain': 'python.org',
+        'username': 'rossum',
+        'password': 'hidden',
+    },
+]
 ```
-{ .annotate }
 
-1. Es habitual usar [funciones anónimas lambda](../../fundamentos/modularidad/funciones.md#funciones-anonimas-lambda) para estos propósitos.
+Para ello tendremos que crear una clase que realice esta conversión:
 
-Con esto podríamos «leer» un fichero de configuración tipo:
+```pycon
+>>> from prettyconf.casts import AbstractCast
 
-```ini title=".env"
-TEIDE_GPS="28.2723364,-16.6631076"#(1)!
+>>> class Credentials(AbstractCast[list[dict]]):
+...     def __call__(self, value, block_sep='|', field_sep=':') -> list[dict]:
+...         result = []
+...         for block in value.split(block_sep):
+...             domain, username, password = block.split(field_sep)
+...             data = {'domain': domain, 'username': username, 'password': password}
+...             result.append(data)
+...         return result
+...
 ```
-{ .annotate }
 
-1. Esto se convertiría en una tupla: `#!python (28.2723364, -16.6631076)` (_cuyos valores ya estarían en formato flotante_).
+Y ahora podríamos probar nuestro nuevo conversor:
+
+```pycon
+>>> data = 'psf.com:guido:secret|python.org:rossum:hidden'
+
+>>> config('CREDENTIALS', default=data, cast=Credentials())
+[{'domain': 'psf.com', 'username': 'guido', 'password': 'secret'},
+ {'domain': 'python.org', 'username': 'rossum', 'password': 'hidden'}]
+```

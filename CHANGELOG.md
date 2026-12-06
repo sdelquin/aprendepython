@@ -14,6 +14,8 @@ Publicada el DD-MM-YYYY
   - Corrige receta para Tailwind.
 - Django: Internacionalización
   - Añade documentación sobre `django-parler`
+- Configuraciones: Prety Conf
+  - Modifica apartado sobre conversiones personalizadas.
 
 ## Version 3.6.2
 
