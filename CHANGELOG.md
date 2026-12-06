@@ -12,6 +12,8 @@ Publicada el DD-MM-YYYY
   - Corrige compilación para Tailwind.
 - Django: Justfile
   - Corrige receta para Tailwind.
+- Django: Internacionalización
+  - Añade documentación sobre `django-parler`
 
 ## Version 3.6.2
 
