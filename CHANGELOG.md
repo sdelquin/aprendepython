@@ -16,6 +16,8 @@ Publicada el DD-MM-YYYY
   - Añade documentación sobre `django-parler`
 - Configuraciones: Prety Conf
   - Modifica apartado sobre conversiones personalizadas.
+- PDF: WeasyPrint
+  - Corrige errores menores.
 
 ## Version 3.6.2
 

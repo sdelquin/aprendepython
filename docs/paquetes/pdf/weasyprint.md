@@ -108,13 +108,13 @@ Nada impide que incorporemos a nuestro «informe» estilos CSS para añadir una 
 
 === "HTML"
 
-    ```python title="report.html"
+    ```html title="report.html" hl_lines="6"
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="stylesheet" href="report.css">
+      <link rel="stylesheet" href="report.css"><!--(1)!-->
       <title>WeasyPrint</title>
     </head>
     <body>
@@ -122,7 +122,16 @@ Nada impide que incorporemos a nuestro «informe» estilos CSS para añadir una 
       <p>A powerfull package to generate PDF from HTML</p>
     </body>
     </html> 
-    ```    
+    ```
+    { .annotate }
+    
+    1. También es posible incluir los estilos «en línea» directamente en el código HTML:
+
+        ```html
+        <style> 
+            body { color: lightblue; }
+        </style>
+        ```
 
 === "CSS"
 
@@ -142,7 +151,7 @@ Nada impide que incorporemos a nuestro «informe» estilos CSS para añadir una 
 
 ### URL base
 
-Si queremos usar **rutas relativas** dentro del fichero HTML y no son relativas a la carpeta «actual» de trabajo, hay que especificarlo utilizando el parámetro `base_url` que pasaremos al constructor de la clase `HTML`.
+Si queremos usar **rutas relativas** dentro del fichero HTML (por ejemplo para hacer referencia a estáticos) y no son relativas a la carpeta «actual» de trabajo, hay que especificarlo utilizando el parámetro `base_url` que pasaremos al constructor de la clase `HTML`.
 
 Su uso depende del tipo de aplicación que estemos desarrolando:
 
