@@ -6,6 +6,9 @@ Las versiones siguen [versionado semántico](https://semver.org/) (`<major>.<min
 
 Publicada el DD-MM-YYYY
 
+- Django: Vistas
+  - Corrige error tipográfico en vistas de error personalizadas.
+
 ## Version 3.6.3
 
 Publicada el 06-12-2026

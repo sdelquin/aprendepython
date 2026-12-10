@@ -412,7 +412,7 @@ if settings.DEBUG:
     ]
 ```
 
-Así podrás **probar el diseño** de tu página de error personalizada 404 a través de: <http://localhost:8000/404/>. Eso sí, esto solo funcionará estando en **modo desarrollo** es decir con `#!python DEBUG = False`.
+Así podrás **probar el diseño** de tu página de error personalizada 404 a través de: <http://localhost:8000/404/>. Eso sí, esto solo funcionará estando en **modo desarrollo** es decir con `#!python DEBUG = True`.
 
 #### Manejadores de error
 
