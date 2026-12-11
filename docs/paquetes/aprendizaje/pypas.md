@@ -34,7 +34,7 @@ El paquete —en realidad— se denomina [`pypas-cli`](https://pypi.org/project/
     Una vez tengas `uv` instalado, abre una terminal y ejecuta el siguiente comando:
 
     ```console
-    $ uv tool install -n -p 3.13 pypas-cli
+    $ uv tool install --no-cache pypas-cli
     ```
 
     ??? warning "PATH"
